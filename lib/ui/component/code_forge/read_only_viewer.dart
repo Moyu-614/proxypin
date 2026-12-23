@@ -721,7 +721,7 @@ class CodeForgeReadOnlyViewerState extends State<CodeForgeReadOnlyViewer> {
                   selectionColor: theme.colorScheme.primary.withValues(alpha: 0.3),
                   cursorBubbleColor: theme.colorScheme.primary,
                 ),
-                matchHighlightStyle: MatchHighlightStyle(
+                matchedWordStyle: MatchedWordStyle(
                   currentMatchStyle: TextStyle(backgroundColor: theme.colorScheme.primary),
                   otherMatchStyle: TextStyle(backgroundColor: theme.colorScheme.inversePrimary),
                 ),

@@ -1,0 +1,73 @@
+name: Build iOS IPA (unsigned)
+
+on:
+  workflow_dispatch:
+    inputs:
+      flutter_version:
+        description: "Flutter version to use"
+        required: false
+        default: "3.50.4"
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ github.event.inputs.flutter_version || '3.50.4' }}
+          channel: stable
+          cache: true
+
+      - name: Flutter version
+        run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # nativeapi 0.5.10 的 run_native_app.dart 引用了 Dart 3.15 才公开的 Isolate.create，
+      # 在 Dart 3.14.x 上编译整库会失败；该函数只服务纯 Dart 命令行程序，Flutter 应用不调用。
+      - name: Patch nativeapi for Dart 3.14
+        run: |
+          python3 - <<'PY'
+          import glob, os, sys
+          hits = glob.glob(os.path.expanduser('~/.pub-cache/hosted/*/nativeapi-0.5.10/lib/src/run_native_app.dart'))
+          old = """    final app = Isolate.create(debugName: 'nativeapi');
+              app.runSync(() => _start(appMain));
+              // Returns once the app isolate has nothing left to run for.
+              app.runEventLoopSync();"""
+          new = """    throw UnsupportedError('runNativeApp is unavailable on this Dart SDK (Isolate.create missing)');
+              // ignore: dead_code"""
+          for f in hits:
+              s = open(f, encoding='utf-8').read()
+              if old in s:
+                  open(f, 'w', encoding='utf-8').write(s.replace(old, new))
+                  print('patched', f)
+          if not hits:
+              sys.exit('nativeapi-0.5.10 not found in pub cache')
+          PY
+
+      - name: Build iOS (release, no codesign)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry ProxyPin-unsigned.ipa Payload
+          ls -lh ProxyPin-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa-unsigned
+          path: ProxyPin-unsigned.ipa
+          retention-days: 14

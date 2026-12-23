@@ -429,7 +429,7 @@ class _TextDiffPageState extends State<TextDiffPage> {
     final charStyle = isLeft
         ? const TextStyle(backgroundColor: Color(0xCCE53935)) // 深红
         : const TextStyle(backgroundColor: Color(0xCC43A047)); // 深绿
-    final matchStyle = MatchHighlightStyle(currentMatchStyle: charStyle, otherMatchStyle: charStyle);
+    final matchStyle = MatchedWordStyle(currentMatchStyle: charStyle, otherMatchStyle: charStyle);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Container(
@@ -461,7 +461,7 @@ class _TextDiffPageState extends State<TextDiffPage> {
             enableGuideLines: false,
             editorTheme: editorTheme,
             textStyle: const TextStyle(fontSize: 14.5),
-            matchHighlightStyle: matchStyle,
+            matchedWordStyle: matchStyle,
             finderBuilder: (c, controller) => FindPanelView(controller: controller),
             selectionStyle: CodeSelectionStyle(cursorColor: Theme.of(context).colorScheme.primary),
           ),
