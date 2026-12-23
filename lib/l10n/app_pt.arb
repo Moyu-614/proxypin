@@ -1,0 +1,19 @@
+{
+  "@@locale": "pt",
+  "language": "Português",
+  "_comment": "Minimal fallback for pt-BR; runtime advertises pt-BR only. Do not remove this file or gen-l10n will error.",
+  "replayTasks": "Tarefas de repetição",
+  "clearFinished": "Limpar concluídas",
+  "statusWaiting": "Aguardando",
+  "statusCancelled": "Cancelado",
+  "statusPaused": "Pausado",
+  "pause": "Pausar",
+  "resume": "Retomar",
+  "overview": "Visão geral",
+  "mcpAuthEnabled": "Exigir token de acesso",
+  "timeFormat": "Formato da hora",
+  "timeFormatSubtitle": "Exibição da hora das requisições (12h / 24h)",
+  "timeFormat24": "24h",
+  "timeFormat12": "12h"
+}
+
